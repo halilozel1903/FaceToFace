@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="480" viewBox="0 0 1280 480" role="img" aria-label="FaceToFace: an unfolded iPhone Duo on a round table, each half turned toward one of two people">
+  <rect width="1280" height="480" fill="#F4EEE2"/>
+  <text x="72" y="236" font-family="Helvetica Neue, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="60" font-weight="700" fill="#1D202A">FaceToFace</text>
+  <text x="72" y="300" font-family="Helvetica Neue, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="25" fill="#625D55">One screen, two people,</text>
+  <text x="72" y="336" font-family="Helvetica Neue, Helvetica, Arial, DejaVu Sans, sans-serif" font-size="25" fill="#625D55">both the right way up</text>
+  <ellipse cx="930" cy="250" rx="318" ry="196" fill="#C99A6B"/><ellipse cx="930" cy="240" rx="318" ry="196" fill="#DDB487"/>
+  <rect x="734" y="104" width="392" height="272" rx="30" fill="#0E1118"/>
+  <path d="M758 116h172v248H758a14 14 0 0 1-14-14V130a14 14 0 0 1 14-14z" fill="#0D7376"/>
+  <path d="M930 116h172a14 14 0 0 1 14 14v220a14 14 0 0 1-14 14H930z" fill="#FBF8F0"/>
+  <g transform="translate(904 142) rotate(90)"><rect width="196" height="104" rx="30" fill="#FFFFFF"/><path d="M34 100l-8 34 46-34z" fill="#FFFFFF"/><rect x="28" y="30" width="140" height="13" rx="6.500" fill="#0D7376"/><rect x="28" y="58" width="96" height="13" rx="6.500" fill="#0D7376" opacity=".6"/></g>
+  <g transform="translate(958 338) rotate(-90)"><rect width="196" height="104" rx="30" fill="#CC4A36"/><path d="M34 100l-8 34 46-34z" fill="#CC4A36"/><rect x="28" y="30" width="140" height="13" rx="6.500" fill="#FFFFFF"/><rect x="28" y="58" width="96" height="13" rx="6.500" fill="#FFFFFF" opacity=".6"/></g>
+</svg>

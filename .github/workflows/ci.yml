@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    # Xcode 27.1, the first with the iPhone Duo SDK and simulator.
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: Swift tests (macOS)
+        run: swift test
+      - name: Tests (iOS Simulator)
+        run: bash scripts/test.sh iOS
+
+  older-xcode:
+    name: Builds with Xcode 26
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift build
+      - run: xcodebuild build -scheme FaceToFace -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+
+  screenshots:
+    name: README screenshots
+    if: github.event_name != 'pull_request'
+    needs: [test]
+    runs-on: xcode-27
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      # Folds the simulator, which simctl can't do.
+      - uses: actions/checkout@v7
+        with:
+          repository: artemnovichkov/iPhone-Duo-by-Examples
+          ref: d7e6a1e3c2b4cc96637969e1ddea625e77011c8d
+          path: build/hinge
+          persist-credentials: false
+      - name: Install XcodeGen
+        run: which xcodegen || brew install xcodegen
+      - name: Generate project
+        working-directory: Example
+        run: xcodegen generate
+      - name: Capture screenshots
+        env:
+          HINGE: ${{ github.workspace }}/build/hinge/.agents/skills/hinge/scripts/hinge
+        run: bash scripts/screenshots.sh
+      - name: Commit screenshots
+        run: bash scripts/commit-screenshots.sh
