@@ -57,10 +57,24 @@ xcodebuild build -project "Example/$SCHEME.xcodeproj" -scheme "$SCHEME" \
 APP=$(find build/Build/Products -maxdepth 2 -name "$SCHEME.app" | head -n 1)
 [ -n "$APP" ] || { echo "$SCHEME.app was not built" >&2; exit 1; }
 
+# The hinge tool talks to the simulator as well, so it gets the same treatment.
+hinge() {
+  local attempt status=0
+  for attempt in 1 2 3; do
+    echo "$(date +%T) hinge ${*:3}" >&2
+    status=0
+    limit 120 "$HINGE" "$@" || status=$?
+    [ "$status" -ne 0 ] || return 0
+    echo "$(date +%T) hinge ended with status $status (attempt $attempt)" >&2
+    sleep 5
+  done
+  return "$status"
+}
+
 UDID=""; IS_DUO=""; HOME_SHOT=$(mktemp -d)/home.png
 
 screenshot() {
-  if [ -n "$IS_DUO" ]; then "$HINGE" -d "$UDID" screenshot "$1"; else xcrun simctl io "$UDID" screenshot "$1"; fi
+  if [ -n "$IS_DUO" ]; then hinge -d "$UDID" screenshot "$1"; else xcrun simctl io "$UDID" screenshot "$1"; fi
 }
 
 # start <udid> [duo]
@@ -71,7 +85,7 @@ start() {
   xcrun simctl bootstatus "$UDID" -b
   xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
   xcrun simctl install "$UDID" "$APP"
-  if [ -n "$IS_DUO" ]; then "$HINGE" -d "$UDID" open; fi
+  if [ -n "$IS_DUO" ]; then hinge -d "$UDID" open; fi
   # System banners show up shortly after the first boot. Let them pass.
   sleep 45
   screenshot "$HOME_SHOT"
@@ -102,12 +116,12 @@ capture() {
 }
 
 start "$(pick_device '^iPhone Duo$')" duo
-"$HINGE" -d "$UDID" posture
+hinge -d "$UDID" posture
 capture phrasebook duo-flat
 capture scoreboard duo-scoreboard
-"$HINGE" -d "$UDID" 110
+hinge -d "$UDID" 110
 sleep 4
-"$HINGE" -d "$UDID" posture
+hinge -d "$UDID" posture
 capture phrasebook duo-folded
 
 start "$(pick_device '^iPhone [0-9]+ Pro$' '^iPhone [0-9]+$')"
