@@ -36,7 +36,12 @@ jobs:
       - run: xcodebuild build -scheme FaceToFace -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 
   screenshots:
-    name: README screenshots
+    name: README screenshots (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each on a fresh runner: booting three simulators in a row takes too long on one.
+        target: [duo, others]
     if: github.event_name != 'pull_request'
     needs: [test]
     runs-on: xcode-27
@@ -60,6 +65,6 @@ jobs:
       - name: Capture screenshots
         env:
           HINGE: ${{ github.workspace }}/build/hinge/.agents/skills/hinge/scripts/hinge
-        run: bash scripts/screenshots.sh
+        run: bash scripts/screenshots.sh ${{ matrix.target }}
       - name: Commit screenshots
         run: bash scripts/commit-screenshots.sh

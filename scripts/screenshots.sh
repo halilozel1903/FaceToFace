@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Captures the README screenshots of the example app on iPhone Duo, iPhone and iPad simulators.
-# Usage: HINGE=<path to the hinge tool> scripts/screenshots.sh
+# Usage: HINGE=<path to the hinge tool> scripts/screenshots.sh duo
+#        scripts/screenshots.sh others    # iPhone and iPad
 #
 # simctl can't fold a simulator, so the Duo captures use the hinge tool from
 # artemnovichkov/iPhone-Duo-by-Examples (MIT), which CI checks out.
@@ -35,7 +36,8 @@ SCHEME=AcrossTheTable
 BUNDLE_ID=io.github.halilozel1903.AcrossTheTable
 OUT=docs/screenshots
 MIN_BYTES=40000
-HINGE="${HINGE:?Set HINGE to the hinge tool}"
+TARGET="${1:-duo}"
+if [ "$TARGET" = duo ]; then : "${HINGE:?Set HINGE to the hinge tool}"; fi
 mkdir -p "$OUT"
 
 # pick_device <name pattern>...: the newest available simulator matching the first pattern that has one.
@@ -115,17 +117,23 @@ capture() {
   exit 1
 }
 
-start "$(pick_device '^iPhone Duo$')" duo
-hinge -d "$UDID" posture
-capture phrasebook duo-flat
-capture scoreboard duo-scoreboard
-hinge -d "$UDID" 110
-sleep 4
-hinge -d "$UDID" posture
-capture phrasebook duo-folded
+case "$TARGET" in
+  duo)
+    start "$(pick_device '^iPhone Duo$')" duo
+    hinge -d "$UDID" posture
+    capture phrasebook duo-flat
+    capture scoreboard duo-scoreboard
+    hinge -d "$UDID" 110
+    sleep 4
+    hinge -d "$UDID" posture
+    capture phrasebook duo-folded
+    ;;
+  others)
+    start "$(pick_device '^iPhone [0-9]+ Pro$' '^iPhone [0-9]+$')"
+    capture duel iphone-duel
 
-start "$(pick_device '^iPhone [0-9]+ Pro$' '^iPhone [0-9]+$')"
-capture duel iphone-duel
-
-start "$(pick_device '^iPad Pro 11' '^iPad Air 11' '^iPad')"
-capture scoreboard ipad-scoreboard
+    start "$(pick_device '^iPad Pro 11' '^iPad Air 11' '^iPad')"
+    capture scoreboard ipad-scoreboard
+    ;;
+  *) echo "Unknown target: $TARGET (use duo or others)" >&2; exit 1 ;;
+esac
